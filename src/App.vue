@@ -4,12 +4,18 @@ import { RouterLink, RouterView } from 'vue-router'
 
 <template>
   <header>
-    <nav>
-      <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/about">About</RouterLink>
-      <RouterLink to="/experience">Experience</RouterLink>
-      <RouterLink to="/messages">Message Board</RouterLink>
-    </nav>
+    <div class="nav-container">
+      <RouterLink to="/" class="brand-link">
+        <img src="/favicon.svg" alt="DM Logo" class="brand-logo" />
+        <span class="brand-name">danmccarthy.dev</span>
+      </RouterLink>
+      <nav>
+        <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="/about">About</RouterLink>
+        <RouterLink to="/experience">Experience</RouterLink>
+        <RouterLink to="/messages">Message Board</RouterLink>
+      </nav>
+    </div>
   </header>
 
   <main>
@@ -27,16 +33,49 @@ header {
   z-index: 100;
 }
 
-nav {
+.nav-container {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1rem 2rem;
-  font-size: 1rem;
+  padding: 0.75rem 2rem;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  transition: transform 0.2s ease;
+}
+
+.brand-link:hover .brand-logo {
+  transform: scale(1.08);
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.5px;
+  font-family: var(--font-mono, monospace);
+  color: var(--color-heading);
+}
+
+nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.95rem;
 }
 
 nav a {
