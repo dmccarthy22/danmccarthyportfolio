@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import {
-  fetchMessages,
-  createMessage,
-  getApiBaseUrl,
-  type Message,
-} from '@/services/messagesApi'
+import { fetchMessages, createMessage, getApiBaseUrl, type Message } from '@/services/messagesApi'
 
 const messages = ref<Message[]>([])
 const isLoading = ref(true)
@@ -129,12 +124,14 @@ onMounted(() => {
     <header class="view-header">
       <div class="endpoint-indicator">
         <span class="live-pulse"></span>
-        <span class="endpoint-text">API: <code>{{ apiBaseUrl }}</code></span>
+        <span class="endpoint-text"
+          >Backend Status: <strong>Operational</strong> (GCP Cloud Run)</span
+        >
       </div>
       <h1 class="section-title">Message Board</h1>
       <p class="section-subtitle">
-        Leave a message for me or other visitors! Posts are persisted via the Micronaut backend and
-        PostgreSQL database.
+        Leave a message for me and other visitors! Leave a suggestion for the next feature to add!
+        Posts are persisted via the Micronaut backend and PostgreSQL database.
       </p>
     </header>
 
@@ -150,15 +147,9 @@ onMounted(() => {
         </span>
       </div>
 
-      <form
-        class="post-form"
-        @submit.prevent="handleSubmit"
-      >
+      <form class="post-form" @submit.prevent="handleSubmit">
         <div class="form-group">
-          <label
-            for="author"
-            class="form-label"
-          >Your Name or Handle</label>
+          <label for="author" class="form-label">Your Name or Handle</label>
           <input
             id="author"
             v-model="author"
@@ -172,10 +163,7 @@ onMounted(() => {
         </div>
 
         <div class="form-group">
-          <label
-            for="message"
-            class="form-label"
-          >Message</label>
+          <label for="message" class="form-label">Message</label>
           <textarea
             id="message"
             v-model="messageText"
@@ -188,30 +176,13 @@ onMounted(() => {
           ></textarea>
         </div>
 
-        <div
-          v-if="submitSuccess"
-          class="alert alert-success"
-        >
-          ✓ Message posted to the board!
-        </div>
+        <div v-if="submitSuccess" class="alert alert-success">✓ Message posted to the board!</div>
 
-        <div
-          v-if="submitError"
-          class="alert alert-error"
-        >
-          ✕ {{ submitError }}
-        </div>
+        <div v-if="submitError" class="alert alert-error">✕ {{ submitError }}</div>
 
         <div class="form-actions">
-          <button
-            type="submit"
-            class="btn btn-primary"
-            :disabled="!isFormValid"
-          >
-            <span
-              v-if="isSubmitting"
-              class="spinner"
-            ></span>
+          <button type="submit" class="btn btn-primary" :disabled="!isFormValid">
+            <span v-if="isSubmitting" class="spinner"></span>
             <span>{{ isSubmitting ? 'Posting...' : 'Post Message' }}</span>
           </button>
         </div>
@@ -223,10 +194,7 @@ onMounted(() => {
       <div class="feed-header">
         <h2 class="feed-title">
           Messages
-          <span
-            v-if="!isLoading && !errorMessage"
-            class="count-badge"
-          >{{ totalMessages }}</span>
+          <span v-if="!isLoading && !errorMessage" class="count-badge">{{ totalMessages }}</span>
         </h2>
         <button
           class="btn-refresh"
@@ -239,15 +207,8 @@ onMounted(() => {
       </div>
 
       <!-- Loading State -->
-      <div
-        v-if="isLoading"
-        class="skeleton-feed"
-      >
-        <div
-          v-for="n in 3"
-          :key="n"
-          class="skeleton-card"
-        >
+      <div v-if="isLoading" class="skeleton-feed">
+        <div v-for="n in 3" :key="n" class="skeleton-card">
           <div class="skeleton-avatar"></div>
           <div class="skeleton-content">
             <div class="skeleton-line short"></div>
@@ -258,46 +219,31 @@ onMounted(() => {
       </div>
 
       <!-- Error / Offline State -->
-      <div
-        v-else-if="errorMessage"
-        class="error-banner"
-      >
+      <div v-else-if="errorMessage" class="error-banner">
         <div class="error-icon">⚠️</div>
         <div class="error-details">
           <h3>Backend Connection Issue</h3>
           <p class="error-summary">{{ errorMessage }}</p>
           <p class="error-hint">
-            Sorry! You caught us at a bad time apparently... Who made this piece of junk... Oh wait, that's me.
+            Sorry! You caught us at a bad time apparently... Who made this piece of junk... Oh wait,
+            that's me.
           </p>
-          <button
-            class="btn btn-secondary retry-btn"
-            @click="loadMessages(0)"
-          >
+          <button class="btn btn-secondary retry-btn" @click="loadMessages(0)">
             ↻ Retry Connection
           </button>
         </div>
       </div>
 
       <!-- Empty State -->
-      <div
-        v-else-if="messages.length === 0"
-        class="empty-state"
-      >
+      <div v-else-if="messages.length === 0" class="empty-state">
         <div class="empty-icon">💬</div>
         <h3>No messages yet</h3>
         <p>Be the first to leave a message on the board above!</p>
       </div>
 
       <!-- Messages List -->
-      <div
-        v-else
-        class="message-list"
-      >
-        <div
-          v-for="item in messages"
-          :key="item.id"
-          class="message-card"
-        >
+      <div v-else class="message-list">
+        <div v-for="item in messages" :key="item.id" class="message-card">
           <div class="message-card-top">
             <div class="author-group">
               <div class="avatar">{{ getInitials(item.author) }}</div>
@@ -306,10 +252,7 @@ onMounted(() => {
                 <time class="message-date">{{ formatDate(item.timestamp) }}</time>
               </div>
             </div>
-            <span
-              v-if="item.likeCount !== undefined"
-              class="like-badge"
-            >
+            <span v-if="item.likeCount !== undefined" class="like-badge">
               ❤️ {{ item.likeCount }}
             </span>
           </div>
@@ -318,10 +261,7 @@ onMounted(() => {
         </div>
 
         <!-- Pagination Controls -->
-        <div
-          v-if="totalPages > 1"
-          class="pagination-bar"
-        >
+        <div v-if="totalPages > 1" class="pagination-bar">
           <button
             class="btn btn-secondary pagination-btn"
             :disabled="currentPage <= 0 || isLoading"
